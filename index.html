@@ -359,8 +359,8 @@ b { font-weight: 700; }
 </style>
 <style>
 /* 手机端专用覆盖样式（仅在手机版构建产物中注入） */
-html.is-mobile { -webkit-text-size-adjust: 100%; }
-html.is-mobile body { min-height: 100vh; }
+html.is-mobile { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
+html.is-mobile body { min-height: 100vh; overflow-x: hidden; }
 html.is-mobile button,
 html.is-mobile .opt,
 html.is-mobile .menu-btn,
@@ -1207,15 +1207,17 @@ const Scene = {
     if (!this.wrap || !this.ctx) return;
     const w = this.wrap.clientWidth, h = this.wrap.clientHeight;
     if (!w || !h) return;
-    const H = Math.max(130, Math.min(300, Math.round(this.W * h / w)));
+    // 场景高度严格跟随容器宽高比，保证画面完整、不变形
+    const H = Math.max(60, Math.round(this.W * h / w));
     this.H = H;
     this.groundY = H - 16;
     const scale = w / this.W;
     this.scale = scale;
     this.canvas.width = Math.round(this.W * scale);
-    this.canvas.height = Math.round(H * scale);
-    this.canvas.style.width = this.canvas.width + 'px';
-    this.canvas.style.height = this.canvas.height + 'px';
+    this.canvas.height = Math.max(1, Math.round(H * scale));
+    // 显示尺寸交给 CSS（100% × 100%），避免内联像素值超出容器被裁切
+    this.canvas.style.width = '100%';
+    this.canvas.style.height = '100%';
     this.ctx.setTransform(scale, 0, 0, scale, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
   },
